@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: file: https:; media-src 'self' file: https:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>VideoRecipe</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<aside class="side">
+  <div class="brand">🎬 VideoRecipe <span id="appVersion" class="ver" title="변경 내역 보기"></span></div>
+  <nav>
+    <button class="step active" data-step="plan"><span>1</span>기획</button>
+    <button class="step" data-step="script"><span>2</span>대본</button>
+    <button class="step" data-step="style"><span>3</span>목소리·화풍</button>
+    <button class="step" data-step="make"><span>4</span>제작</button>
+    <div class="nav-sep"></div>
+    <button class="step" data-step="ranking"><span>🏆</span>순위 쇼츠</button>
+  </nav>
+  <div class="side-bottom">
+    <button id="btnOpenProject" class="ghost">📂 프로젝트 열기</button>
+    <button id="btnSettings" class="ghost">⚙️ 설정</button>
+    <div id="mockBadge" class="badge hidden">테스트 모드</div>
+  </div>
+</aside>
+
+<main>
+  <!-- 1. 기획 -->
+  <section id="plan" class="panel active">
+    <h1>1. 기획</h1>
+    <p class="hint">잘 된 영상 주소를 넣으면 왜 잘 됐는지 분석하고, 새 주제로 제목과 썸네일 문구를 만들어요. 주소 없이 주제만 넣어도 됩니다.</p>
+    <div class="grid2">
+      <label>참고할 유튜브 주소<input id="url" placeholder="https://www.youtube.com/watch?v=..."></label>
+      <label>장르<select id="genre"></select></label>
+      <label>새 영상 주제 (비우면 AI가 제안)<input id="topic" placeholder="예: 조선시대 암행어사의 실제 하루"></label>
+      <label>영상 길이(분)<input id="minutes" type="number" min="1" max="40" value="8"></label>
+      <label>스타일 템플릿<select id="lfStyle"><option value="">기본 (장면 나열형)</option></select></label>
+      <div id="lfStyleInfo" class="style-info muted"></div>
+    </div>
+    <button id="btnAnalyze" class="primary">분석하고 제목 만들기</button>
+    <div id="analysisBox" class="card hidden">
+      <div id="srcMeta" class="muted"></div>
+      <h3>잘 된 이유</h3><div id="analysisText"></div>
+      <h3>확정 주제</h3><input id="finalTopic">
+      <h3>제목 고르기</h3><div id="titleList" class="choices"></div>
+      <input id="customTitle" placeholder="직접 입력하려면 여기에">
+      <h3>썸네일 문구 고르기</h3><div id="thumbList" class="choices"></div>
+      <textarea id="customThumb" rows="2" placeholder="직접 입력 (줄바꿈 가능)"></textarea>
+      <button id="toScript" class="primary">다음: 대본 만들기 →</button>
+    </div>
+  </section>
+
+  <!-- 2. 대본 -->
+  <section id="script" class="panel">
+    <h1>2. 대본</h1>
+    <div class="row">
+      <button id="btnScript" class="primary">대본 생성</button>
+      <button id="btnAddScene" class="ghost">+ 장면 추가</button>
+      <span id="scriptStat" class="muted"></span>
+    </div>
+    <div id="lfPanel" class="card hidden">
+      <div id="lfSteps" class="lf-steps"></div>
+      <details id="lfMemoBox"><summary>📝 근거 메모 <span id="lfMemoCount"></span></summary>
+        <p class="hint small">AI가 기억으로 정리한 메모예요. 출처를 직접 확인하고, 틀린 내용은 대본에서 고쳐 주세요. "확실하지 않음" 항목은 대본에 쓰지 않았어요.</p>
+        <div id="lfMemo"></div></details>
+      <div id="lfReview" class="lf-review hidden"></div>
+      <div id="lfReport" class="lf-report hidden"></div>
+      <ul id="lfWarnings" class="lf-warn"></ul>
+    </div>
+    <div id="sceneList"></div>
+    <button id="toStyle" class="primary hidden">다음: 목소리·화풍 →</button>
+  </section>
+
+  <!-- 3. 목소리·화풍 -->
+  <section id="style" class="panel">
+    <h1>3. 목소리·화풍</h1>
+    <div class="grid2">
+      <label>음성 엔진
+        <select id="ttsProvider"><option value="openai">OpenAI TTS</option><option value="typecast">타입캐스트</option><option value="elevenlabs">ElevenLabs</option></select>
+      </label>
+      <label id="openaiVoiceWrap">OpenAI 목소리
+        <select id="openaiVoice">
+          <option>nova</option><option>shimmer</option><option>coral</option><option>sage</option>
+          <option>alloy</option><option>ash</option><option>echo</option><option>fable</option><option>onyx</option>
+        </select>
+      </label>
+      <label id="typecastVoiceWrap" class="hidden">타입캐스트 목소리
+        <div class="row"><select id="typecastVoiceId"></select><button id="btnLoadTcVoices" class="ghost">불러오기</button></div>
+      </label>
+      <label id="typecastEmotionWrap" class="hidden">타입캐스트 감정
+        <select id="typecastEmotion">
+          <option value="smart">자동 (문맥에 맞게)</option><option value="normal">보통</option><option value="happy">밝게</option>
+          <option value="sad">슬프게</option><option value="angry">화나게</option><option value="whisper">속삭이듯</option>
+          <option value="toneup">톤 높게</option><option value="tonedown">톤 낮게</option>
+        </select>
+      </label>
+      <label id="elevenVoiceWrap" class="hidden">ElevenLabs 목소리
+        <div class="row"><select id="elevenVoiceId"></select><button id="btnLoadVoices" class="ghost">불러오기</button></div>
+      </label>
+      <label>말하기 속도 <span id="speedVal">1.0</span>x<input id="ttsSpeed" type="range" min="0.7" max="1.5" step="0.05" value="1"></label>
+    </div>
+    <div class="row"><button id="btnPreviewVoice" class="ghost">▶ 첫 장면 미리듣기</button><audio id="previewAudio" controls class="hidden"></audio></div>
+
+    <div class="grid2">
+      <label>이미지 엔진
+        <select id="imageProvider"><option value="openai">OpenAI (gpt-image)</option><option value="fal">fal.ai (FLUX)</option></select>
+      </label>
+      <label>화풍
+        <select id="imageStyle">
+          <option>디지털 일러스트</option><option>한국 전통 수묵화</option><option>시네마틱 실사 사진</option>
+          <option>따뜻한 손그림 동화 일러스트</option><option>3D 클레이 애니메이션</option>
+          <option>빈티지 신문 삽화</option><option>미니멀 플랫 인포그래픽</option>
+        </select>
+      </label>
+      <label>자막<select id="subOn"><option value="1">켜기</option><option value="0">끄기</option></select></label>
+      <label>자막 크기<input id="subSize" type="number" min="32" max="90" value="58"></label>
+      <label>배경음악 (선택)<div class="row"><input id="bgm" readonly placeholder="없음"><button id="btnBgm" class="ghost">선택</button></div></label>
+      <label>배경음악 음량 <span id="bgmVal">12</span>%<input id="bgmVolume" type="range" min="0" max="40" value="12"></label>
+    </div>
+    <button id="toMake" class="primary">다음: 제작 →</button>
+  </section>
+
+  <!-- 4. 제작 -->
+  <section id="make" class="panel">
+    <h1>4. 제작</h1>
+    <p class="hint">음성 → 이미지 → 자막 → 썸네일 → 영상 합치기 순서로 진행돼요. 이미 만든 음성·이미지는 대본이 바뀌지 않았다면 다시 만들지 않습니다.</p>
+    <div class="row wrap">
+      <button id="btnCutSheet" class="ghost">🖼 그림 먼저 만들고 컷 시트 보기</button>
+      <button id="btnPreviewCh1" class="ghost">▶ 첫 장만 미리보기</button>
+    </div>
+    <div id="cutSheet" class="card hidden">
+      <h3>컷 시트 <span class="muted small">마음에 안 드는 그림은 프롬프트를 고치고 "다시 그리기"를 누르세요.</span></h3>
+      <div id="cutGrid" class="cut-grid"></div>
+    </div>
+    <div id="previewBox" class="card hidden"><h3>첫 장 미리보기</h3><video id="previewVideo" controls></video></div>
+    <button id="btnMake" class="primary big">🎬 영상 만들기</button>
+    <div class="progress"><div id="bar"></div></div>
+    <div id="stageText" class="muted"></div>
+    <pre id="log"></pre>
+    <div id="result" class="card hidden">
+      <h3>완성!</h3>
+      <div class="result-grid">
+        <video id="resultVideo" controls></video>
+        <div><img id="resultThumb"><div class="row">
+          <button id="btnOpenFolder" class="ghost">📂 폴더 열기</button>
+          <button id="btnOpenVideo" class="ghost">▶ 영상 열기</button>
+        </div>
+        <h4>설명란</h4><textarea id="resultDesc" rows="6"></textarea></div>
+      </div>
+    </div>
+  </section>
+  <!-- 순위 쇼츠 -->
+  <section id="ranking" class="panel">
+    <h1>🏆 순위 쇼츠</h1>
+    <p class="hint">주제를 정하고 영상을 찾아 1위~5위에 담으면, 순위 자막·효과음·배경음악을 넣어 세로 쇼츠(1080x1920)로 만들어요.</p>
+
+    <div class="card">
+      <div class="grid2">
+        <label>스타일<select id="rk_style"><option value="list">랭킹모음형 (상단 제목 + 왼쪽 순위 목록 + 반응 자막)</option><option value="card">카드형 (큰 순위 숫자 + 이유 + 점수)</option></select></label>
+        <label>주제<div class="row"><input id="rk_topic" placeholder="예: 세계에서 가장 위험한 도로"><button id="rk_btnSuggest" class="ghost nowrap">✨ AI 추천</button></div></label>
+        <label>상단 고정 제목 (줄바꿈 가능, TOP 숫자는 빨간색)<textarea id="rk_title" rows="2" placeholder="레전드 게임 초고수&#10;랭킹모음 TOP4"></textarea></label>
+        <label class="only-list">제목 아래 작은 문구 (선택)<input id="rk_subtitle" placeholder="예: (1번 제목 추천좀)"></label>
+        <label>첫 2초 후킹 문구 (선택, 줄바꿈 가능)<textarea id="rk_hook" rows="2" placeholder="5위도 무서운데&#10;1위는 진짜 소름"></textarea></label>
+        <div class="grid2 tight">
+          <label>순위 개수<select id="rk_count"><option>3</option><option>4</option><option selected>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option></select></label>
+          <label>순서<select id="rk_order"><option value="desc">5위 → 1위 (카운트다운)</option><option value="asc">1위 → 5위</option></select></label>
+          <label class="only-card">점수 이름<input id="rk_scoreLabel" placeholder="예: 위험도"></label>
+          <label>클립 기본 길이(초)<input id="rk_clipLen" type="number" min="2" max="30" step="0.5" value="5"></label>
+        </div>
+      </div>
+    </div>
+
+    <h3>영상 찾기</h3>
+    <div class="row wrap">
+      <select id="rk_source" class="auto">
+        <option value="pexels">Pexels (무료 스톡)</option>
+        <option value="pixabay">Pixabay (무료 스톡)</option>
+        <option value="youtube">유튜브 CC (출처 표기)</option>
+      </select>
+      <input id="rk_query" placeholder="검색어 (영어가 결과가 많아요)" class="grow">
+      <button id="rk_btnSearch" class="primary flat">검색</button>
+      <label class="inline">담을 순위<select id="rk_target" class="auto"></select></label>
+    </div>
+    <div class="row wrap link-row">
+      <input id="rk_link" class="grow" placeholder="🔗 유튜브·쇼츠·틱톡 링크 붙여넣기 (여러 개면 띄어쓰기나 줄바꿈으로 구분 → 빈 순위에 차례로 담겨요)">
+      <button id="rk_btnLink" class="primary flat">링크로 담기</button>
+    </div>
+    <p class="hint small">링크에 시작 시간(예: ?t=83)이 있으면 그 시점부터 잘라요. 링크로 가져온 영상은 사용 권한이 <b>확인 안 됨</b>으로 표시돼요. 원작자 허락을 받았거나 내 영상이면 순위 칸에서 바꿔 주세요.</p>
+    <div id="rk_results" class="rk-results"></div>
+    <div id="rk_more" class="row hidden"><button id="rk_btnMore" class="ghost">결과 더 보기</button></div>
+
+    <h3>순위</h3>
+    <div id="rk_slots"></div>
+
+    <h3>꾸미기·소리</h3>
+    <div class="card">
+      <div class="grid2">
+        <label>화면 방식<select id="rk_fit"><option value="band">상단 검은 띠 + 영상 꽉 채우기 (랭킹모음형)</option><option value="blur">블러 배경 + 영상 전체</option><option value="crop">가운데 잘라서 꽉 채우기</option></select></label>
+        <label>원본 영상 소리 <span id="rk_origVolVal">80</span>%<input id="rk_origVol" type="range" min="0" max="100" value="80"></label>
+        <label>배경음악 (선택)<div class="row"><input id="rk_bgm" readonly placeholder="없음"><button id="rk_btnBgm" class="ghost">선택</button><button id="rk_btnBgmClear" class="ghost">빼기</button></div></label>
+        <label>배경음악 음량 <span id="rk_bgmVolVal">25</span>%<input id="rk_bgmVol" type="range" min="0" max="60" value="25"></label>
+        <label>배경음악 출처 (설명란에 들어가요)<input id="rk_bgmCredit" placeholder="예: Music by OOO from Pixabay"></label>
+        <label>무료 배경음악 받는 곳<div class="row wrap">
+          <button class="ghost link" data-url="https://pixabay.com/music/">Pixabay 음악</button>
+          <button class="ghost link" data-url="https://studio.youtube.com/channel/UC/music">유튜브 오디오 보관함</button>
+          <button class="ghost link" data-url="https://pixabay.com/sound-effects/">Pixabay 효과음</button></div></label>
+        <label>효과음<select id="rk_sfx"><option value="1">켜기</option><option value="0">모두 끄기</option></select></label>
+        <label>효과음 전체 음량 <span id="rk_sfxVolumeVal">90</span>%<input id="rk_sfxVolume" type="range" min="0" max="150" value="90"></label>
+        <label class="only-card">1위 직전 연출<select id="rk_suspense"><option value="1">켜기 ("대망의 1위는?" + 두구두구)</option><option value="0">끄기</option></select></label>
+        <label>순위 목록 표시<select id="rk_list"><option value="1">보이기</option><option value="0">숨기기</option></select></label>
+        <label class="only-card">엔딩 문구 (비우면 엔딩 없음)<input id="rk_ending"></label>
+      </div>
+    </div>
+
+
+    <h3>🔊 효과음</h3>
+    <div class="card" id="rk_sfxCard">
+      <div class="grid2">
+        <label>순위가 바뀔 때<select id="rk_sfxTransition" class="sfx-pick"></select></label>
+        <label>각 순위가 시작할 때<select id="rk_sfxRank" class="sfx-pick"></select></label>
+        <label>1위가 나올 때<select id="rk_sfxTop" class="sfx-pick"></select></label>
+        <label>반응 자막이 뜰 때 (자막에 [효과음]이 없으면)<select id="rk_sfxCaption" class="sfx-pick"></select></label>
+      </div>
+      <p class="hint small">반응 자막 줄 끝에 <b>[효과음 이름]</b>을 붙이면 그 자막이 뜰 때 그 소리가 나요. 예: <code>2.5 (뭐야?) [띠용]</code>, 소리만: <code>4 [붐]</code><br>
+        아래 목록에서 소리 이름을 누르면, 마지막으로 누른 반응 자막 칸에 태그가 들어가요.</p>
+
+      <div class="row wrap" id="rk_sfxCats"></div>
+      <div id="rk_sfxGrid" class="sfx-grid"></div>
+      <div class="row wrap">
+        <button id="rk_btnSfxAdd" class="ghost">＋ 내 효과음 추가 (mp3·wav)</button>
+        <button id="rk_btnSfxDir" class="ghost">📂 내 효과음 폴더 열기</button>
+        <span class="muted small">소리 파일을 이 상자로 끌어다 놓아도 추가돼요.</span>
+      </div>
+
+      <h4>무료 효과음 검색 (Freesound)</h4>
+      <div class="row wrap">
+        <input id="rk_fsQuery" class="grow" placeholder="영어로 검색: laugh, wow, oops, bruh, gasp, crowd, punch...">
+        <label class="inline"><input id="rk_fsCc0" type="checkbox" checked> 출처 표기 없이 쓸 수 있는 것만 (CC0)</label>
+        <button id="rk_btnFsSearch" class="primary flat">검색</button>
+      </div>
+      <div id="rk_fsResults" class="fs-results"></div>
+    </div>
+    <button id="rk_btnMake" class="primary big">🎬 순위 쇼츠 만들기</button>
+    <div class="progress"><div id="rk_bar" class="bar"></div></div>
+    <div id="rk_stage" class="muted"></div>
+    <pre id="rk_log" class="log"></pre>
+    <div id="rk_result" class="card hidden">
+      <h3>완성!</h3>
+      <div class="rk-result">
+        <video id="rk_video" controls></video>
+        <div>
+          <div id="rk_resultInfo" class="muted"></div>
+          <div class="row"><button id="rk_btnFolder" class="ghost">📂 폴더 열기</button><button id="rk_btnOpenVideo" class="ghost">▶ 영상 열기</button></div>
+          <h4>설명란 (출처 포함)</h4><textarea id="rk_desc" rows="12"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 설정 -->
+<div id="settingsModal" class="modal hidden">
+  <div class="modal-body">
+    <h2>설정</h2>
+    <label class="check"><input type="checkbox" id="s_mockMode"> 테스트 모드 (API 키 없이 더미 음성·이미지로 전체 흐름 확인)</label>
+    <h3>대본 AI</h3>
+    <div class="grid2">
+      <label>사용할 AI<select id="s_llmProvider"><option value="anthropic">Claude</option><option value="openai">OpenAI</option></select></label>
+      <label>Claude API 키<input id="s_anthropicKey" type="password" placeholder="sk-ant-..."></label>
+      <label>Claude 모델<input id="s_anthropicModel"></label>
+      <label>OpenAI API 키 (대본·음성·이미지 공용)<input id="s_openaiKey" type="password" placeholder="sk-..."></label>
+      <label>OpenAI 대본 모델<input id="s_openaiModel"></label>
+      <label>OpenAI 음성 모델<input id="s_openaiTtsModel"></label>
+    </div>
+    <h3>음성·이미지</h3>
+    <div class="grid2">
+      <label>타입캐스트 API 키<input id="s_typecastKey" type="password"></label>
+      <label>타입캐스트 모델<select id="s_typecastModel"><option>ssfm-v30</option><option>ssfm-v31</option><option>ssfm-v21</option></select></label>
+      <label>ElevenLabs API 키<input id="s_elevenlabsKey" type="password"></label>
+      <label>ElevenLabs 모델<input id="s_elevenModel"></label>
+      <label>OpenAI 이미지 모델<input id="s_openaiImageModel"></label>
+      <label>OpenAI 이미지 품질<select id="s_openaiImageQuality"><option>low</option><option>medium</option><option>high</option></select></label>
+      <label>fal.ai API 키<input id="s_falKey" type="password"></label>
+      <label>fal.ai 모델<input id="s_falModel"></label>
+      <label>이미지 동시 생성 수<input id="s_imageConcurrency" type="number" min="1" max="8"></label>
+      <label>Pexels API 키 (순위 쇼츠 검색)<input id="s_pexelsKey" type="password"></label>
+      <label>Pixabay API 키 (순위 쇼츠 검색)<input id="s_pixabayKey" type="password"></label>
+      <label>YouTube Data API 키 (CC 영상 검색)<input id="s_youtubeKey" type="password"></label>
+      <label>Freesound API 키 (효과음 검색)<input id="s_freesoundKey" type="password"></label>
+      <label>목소리 단가 (원 / 1,000자, 예상 비용용)<input id="s_priceTtsPer1k" type="number" min="0" step="1"></label>
+      <label>그림 단가 (원 / 1장, 예상 비용용)<input id="s_priceImage" type="number" min="0" step="1"></label>
+      <label class="check"><input type="checkbox" id="s_readNumbers"> 숫자를 한글로 읽게 하기 (1944년 → 천구백사십사 년, 자막은 숫자 그대로)</label>
+      <label>저장 폴더<div class="row"><input id="s_outputDir"><button id="btnPickDir" class="ghost">변경</button></div></label>
+      <label>업데이트 주소 (latest.json)<div class="row"><input id="s_updateUrl" placeholder="비워 두면 기본 주소(GitHub) 사용"><button id="btnCheckUpdate" class="ghost nowrap">업데이트 확인</button></div></label>
+      <label class="check"><input type="checkbox" id="s_autoUpdate"> 앱을 켤 때 새 버전이 있는지 자동으로 확인하기</label>
+    </div>
+    <p class="muted">API 키는 이 PC에만 암호화되어 저장되고, 각 AI 회사로만 전송됩니다.</p>
+    <div class="row right"><button id="btnCloseSettings" class="ghost">닫기</button><button id="btnSaveSettings" class="primary">저장</button></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<div id="updateBar" class="update-bar hidden">
+  <span id="updateText"></span>
+  <button id="btnDoUpdate" class="primary flat">지금 업데이트</button>
+  <button id="btnLaterUpdate" class="ghost flat">나중에</button>
+</div>
+<script src="compose.js"></script>
+<script src="app.js"></script>
+<script src="longform.js"></script>
+<script src="ranking-compose.js"></script>
+<script src="ranking.js"></script>
+</body>
+</html>

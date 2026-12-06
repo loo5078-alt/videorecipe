@@ -1,0 +1,28 @@
+{
+  "id": "issue_report",
+  "order": 1,
+  "name": "이슈 리포트",
+  "summary": "질문 카드로 시작해 숫자와 근거로 답하는 경제·사회 해설",
+  "suits": "물가, 금리, 부동산, 일자리, 사회 이슈, 정책 해설",
+  "palette": { "bg": "#f4f1ea", "ink": "#1b1b1b", "accent": "#e8412c" },
+  "caption": { "box": "#ffffff", "text": "#111111" },
+  "imageStyle": "clean editorial 3D clay diorama illustration, soft studio light, pastel beige background, small clay figures and objects, tidy composition, magazine infographic mood",
+  "sceneTypes": [
+    { "id": "question", "label": "질문 카드", "when": "장 시작, 시청자에게 던지는 질문" },
+    { "id": "number", "label": "숫자 강조", "when": "통계, 금액, 비율이 나오는 문장" },
+    { "id": "chart", "label": "차트", "when": "두 개 이상의 숫자를 비교하거나 변화를 말할 때" },
+    { "id": "illustration", "label": "클레이 장면", "when": "사람, 장소, 상황 묘사" },
+    { "id": "summary", "label": "정리 카드", "when": "장 끝 요약, 결론" }
+  ],
+  "scriptRules": [
+    "첫 장은 배경 설명이 아니라 결론이나 가장 놀라운 숫자로 시작한다.",
+    "숫자는 근거 메모에 있는 것만 쓰고, 문장마다 숫자는 1~2개까지만 넣는다.",
+    "어려운 경제 용어는 처음 나올 때 한 문장으로 쉽게 풀어 준다.",
+    "시청자의 생활(지갑, 장바구니, 월급)과 연결하는 문장을 장마다 하나 이상 넣는다."
+  ],
+  "sceneRules": [
+    "강조 색은 빨간색 하나만 쓴다.",
+    "숫자가 나오는 문장은 숫자 강조나 차트 장면으로 만든다.",
+    "실존 인물은 얼굴 대신 뒷모습이나 클레이 인형으로 표현한다."
+  ]
+}

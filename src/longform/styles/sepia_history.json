@@ -1,0 +1,29 @@
+{
+  "id": "sepia_history",
+  "order": 2,
+  "name": "세피아 실루엣 역사",
+  "summary": "크림색 종이 위 실루엣과 빗금 지도로 보여주는 근현대사",
+  "suits": "세계대전, 근현대 전쟁사, 나라 사이 외교, 혁명과 독립운동",
+  "palette": { "bg": "#efe4cc", "ink": "#2b2118", "accent": "#b3261e" },
+  "caption": { "box": "#ffffff", "text": "#111111" },
+  "imageStyle": "sepia toned vintage illustration on cream rice paper, layered black silhouettes of soldiers and vehicles, hatched engraving map lines, a single red accent color, subtle paper texture, documentary history mood",
+  "sceneTypes": [
+    { "id": "map", "label": "빗금 지도", "when": "장소, 국경, 이동, 전선 이야기" },
+    { "id": "silhouette", "label": "겹겹 실루엣", "when": "군대, 군중, 사건 장면" },
+    { "id": "number", "label": "빨간 숫자 도장", "when": "병력, 날짜, 피해 규모 같은 숫자" },
+    { "id": "archive", "label": "기록 사진", "when": "실제 사건을 보여줄 때 (저작권 풀린 사진)" },
+    { "id": "skit", "label": "국기 캐릭터 상황극", "when": "나라 사이 관계, 외교, 배신 (죽음·학살 장면에는 쓰지 않음)" }
+  ],
+  "scriptRules": [
+    "장마다 질문으로 시작하고, 장이 끝나기 전에 답을 준다. 마지막 문장은 다음 장의 질문을 연다.",
+    "날짜와 숫자는 근거 메모에 있는 것만 쓴다.",
+    "죽음, 학살, 피해를 다루는 문장은 담담하게 쓰고 농담이나 과장을 넣지 않는다.",
+    "같은 말을 되풀이해서 길이를 채우지 않는다."
+  ],
+  "sceneRules": [
+    "강조 색은 빨간색 하나만 쓴다.",
+    "살아 있거나 실존한 인물의 얼굴은 그리지 않고 실루엣으로 처리한다.",
+    "죽음이나 학살이 나오는 구간에는 국기 캐릭터 상황극을 쓰지 않는다.",
+    "효과음은 1분에 4번 정도로 아낀다."
+  ]
+}

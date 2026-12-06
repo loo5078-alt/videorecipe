@@ -1,0 +1,26 @@
+{
+  "id": "ink_history",
+  "order": 3,
+  "name": "잉크 회화 역사",
+  "summary": "붓선과 수채로 지도가 살아나는 동양화풍 역사 이야기",
+  "suits": "고대사, 중세사, 조선·삼국 역사, 전투, 왕조 이야기",
+  "palette": { "bg": "#f5efe3", "ink": "#1c1c1c", "accent": "#c0392b" },
+  "caption": { "box": "#ffffff", "text": "#111111" },
+  "imageStyle": "traditional East Asian ink wash painting with soft watercolor washes, expressive brush strokes, hanji paper texture, muted earth tones with a touch of vermilion, misty atmosphere",
+  "sceneTypes": [
+    { "id": "map", "label": "수채 지도", "when": "지역, 이동, 전쟁 경로" },
+    { "id": "landscape", "label": "수묵 풍경", "when": "장소, 시대 분위기" },
+    { "id": "figure", "label": "인물 수묵화", "when": "인물 이야기 (얼굴은 멀리서, 사실적으로 그리지 않음)" },
+    { "id": "number", "label": "낙관 숫자", "when": "연도, 병력, 숫자" },
+    { "id": "scroll", "label": "두루마리 정리", "when": "장 끝 요약" }
+  ],
+  "scriptRules": [
+    "장마다 질문으로 시작하고, 장이 끝나기 전에 답을 준다. 마지막 문장은 다음 장의 질문을 연다.",
+    "옛날이야기 같은 리듬으로 쓰되, 사실과 전해지는 이야기는 구분해서 말한다 (\"~라고 전해집니다\").",
+    "연도와 숫자는 근거 메모에 있는 것만 쓴다."
+  ],
+  "sceneRules": [
+    "강조 색은 붉은 낙관색 하나만 쓴다.",
+    "실존 인물은 멀리서 본 모습이나 뒷모습으로 그린다."
+  ]
+}
